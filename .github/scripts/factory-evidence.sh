@@ -19,6 +19,15 @@ check() {
   if "$@" > "$work/$label.log" 2>&1; then echo "| $label | ✅ passou |"; else echo "| $label | ❌ falhou |"; fi
 }
 
+check_integration() {
+  local log="$work/integracao.log" status=0
+  uv run --directory api pytest -q -m integration --no-cov -rs > "$log" 2>&1 || status=$?
+  if [ "$status" -eq 5 ]; then echo "| integração Pluggy (sandbox) | ➖ sem testes de integração |"
+  elif [ "$status" -ne 0 ]; then echo "| integração Pluggy (sandbox) | ❌ falhou |"
+  elif grep -q "passed" "$log"; then echo "| integração Pluggy (sandbox) | ✅ passou |"
+  else echo "| integração Pluggy (sandbox) | ➖ pulado (sem credenciais) |"; fi
+}
+
 write_quality_gate() {
   echo "### Quality gate"
   echo
@@ -30,6 +39,7 @@ write_quality_gate() {
   check eslint npm --prefix app run lint
   check tsc npm --prefix app run typecheck
   check limites uv run --directory api python ../scripts/check_limits.py
+  check_integration
   echo
   echo "<details><summary>Saída do pytest (testes e cobertura)</summary>"
   echo

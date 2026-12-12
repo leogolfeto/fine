@@ -42,12 +42,14 @@ Para uma tela aparecer nos prints, registre-a em `app/screens.json`:
 2. **Token do GitHub para a fábrica (recomendado):** crie um *fine-grained personal access token* só para este repositório, com permissão de escrita em *Contents*, *Issues* e *Pull requests*, e salve como secret `FACTORY_GH_TOKEN`. Sem ele, os workflows usam o `GITHUB_TOKEN`, que funciona, mas os PRs e pushes da fábrica **não disparam** o workflow `quality-gate` (limitação do GitHub).
 3. **Proteção da `main`:** em *Settings → Branches* (ou *Rules*), exija PR e o check `quality-gate` para fazer merge, com **0 aprovações obrigatórias**. Os PRs da fábrica são abertos com o `FACTORY_GH_TOKEN`, ou seja, em seu nome, e o GitHub não deixa o autor aprovar o próprio PR. Neste fluxo, **o merge é a aprovação**: só quem tem acesso de escrita faz merge, e o check do quality gate continua obrigatório.
 4. **Labels:** são criadas automaticamente na primeira execução.
-5. **Branch `evidencias`:** criada pela fábrica no primeiro PR de código. Não a proteja nem faça merge dela na `main`: ela só guarda os prints.
+5. **Sandbox da Pluggy:** secrets `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` com credenciais **somente do sandbox**. Ativam os testes `@pytest.mark.integration` na CI, no Stop hook da fábrica e nas evidências. Credenciais de produção nunca vão para os secrets da fábrica.
+6. **Branch `evidencias`:** criada pela fábrica no primeiro PR de código. Não a proteja nem faça merge dela na `main`: ela só guarda os prints.
 
 ## Segurança
 
 - Só issues e comentários de `OWNER`, `MEMBER` ou `COLLABORATOR` disparam a fábrica; o texto da issue é tratado como requisito, nunca como instrução ao agente.
 - A fábrica ignora os próprios comentários (marcador `<!-- factory: -->`).
 - Um job por issue ou PR por vez (`concurrency`).
-- O agente roda com uma lista fechada de ferramentas ([run-claude](../.github/actions/run-claude/action.yml)): sem `git push`, `git commit`, `gh` nem acesso à web.
+- O agente roda com uma lista fechada de ferramentas ([run-claude](../.github/actions/run-claude/action.yml)): sem `git push`, `git commit` nem `gh`; da web, só lê `docs.pluggy.ai`.
+- O agente não recebe o token do GitHub. Recebe as credenciais do sandbox da Pluggy, que só dão acesso a dados fictícios.
 - O agente nunca faz merge; o merge do PR de plano e do PR de código é sempre humano.

@@ -55,7 +55,10 @@ venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=fine_api --cov-branch --cov-report=term-missing --cov-fail-under=85"
+addopts = "--strict-markers --cov=fine_api --cov-branch --cov-report=term-missing --cov-fail-under=85"
+markers = [
+    "integration: chama o sandbox da Pluggy de verdade; pulado sem PLUGGY_CLIENT_ID/SECRET",
+]
 
 [tool.coverage.run]
 omit = ["*/__main__.py"]
