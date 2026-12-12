@@ -15,6 +15,12 @@ Toda mudança segue as skills do Spec Kit em `.claude/skills/`: `/speckit-specif
 
 Toda tela nova ou alterada do app deve estar registrada em `app/screens.json` (nome, `path` e `wait_for`). A fábrica usa esse arquivo para tirar os prints mobile e desktop que vão no PR (ver [docs/fabrica.md](docs/fabrica.md)).
 
+## Integração com a Pluggy
+
+- A documentação oficial está em https://docs.pluggy.ai (o agente da fábrica pode lê-la).
+- Testes que chamam a Pluggy de verdade usam `@pytest.mark.integration` e só rodam com `PLUGGY_CLIENT_ID` e `PLUGGY_CLIENT_SECRET` definidos (sandbox). Os demais testes simulam a Pluggy, sem rede.
+- Nunca grave credenciais em arquivos, logs ou testes; leia sempre das variáveis de ambiente.
+
 ## Quality gate
 
 O Stop hook do Claude Code ([.claude/settings.json](.claude/settings.json)) roda [scripts/claude_stop_gate.py](scripts/claude_stop_gate.py) ao fim de cada turno, só nas partes que mudaram:

@@ -23,6 +23,8 @@ jobs:
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ secrets.FACTORY_GH_TOKEN || github.token }}
+      PLUGGY_CLIENT_ID: ${{ secrets.PLUGGY_CLIENT_ID }}
+      PLUGGY_CLIENT_SECRET: ${{ secrets.PLUGGY_CLIENT_SECRET }}
       PR: ${{ github.event.pull_request.number }}
       BRANCH: ${{ github.event.pull_request.head.ref }}
     steps:

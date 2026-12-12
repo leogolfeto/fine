@@ -1,7 +1,8 @@
 name: run-claude
 description: >-
   Roda o Claude Code em modo headless com as permissões da fábrica: edita arquivos,
-  usa as skills do Spec Kit e roda o quality gate, mas não faz commit, push nem usa o gh.
+  usa as skills do Spec Kit, roda o quality gate
+  (com as credenciais de sandbox da Pluggy, se existirem) e lê docs.pluggy.ai, mas não faz commit, push nem usa o gh.
   Git, labels, comentários e PRs ficam com o workflow.
 
 inputs:
@@ -36,9 +37,11 @@ runs:
           "Bash(npm run:*)" "Bash(npm --prefix app run:*)" "Bash(npx expo install:*)"
           "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)"
           "Bash(ls:*)" "Bash(mkdir:*)"
+          "WebFetch(domain:docs.pluggy.ai)"
         )
-        claude -p "$FACTORY_PROMPT" \
+        # O token do GitHub fica com o workflow; o agente não o recebe.
+        env -u GH_TOKEN -u GITHUB_TOKEN claude -p "$FACTORY_PROMPT" \
           --model sonnet \
           --max-turns "$MAX_TURNS" \
           --allowedTools "${allowed_tools[@]}" \
-          --disallowedTools "Bash(git push:*)" "Bash(git commit:*)" "Bash(gh:*)" WebFetch WebSearch
+          --disallowedTools "Bash(git push:*)" "Bash(git commit:*)" "Bash(gh:*)" WebSearch
