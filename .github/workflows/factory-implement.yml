@@ -73,22 +73,27 @@ jobs:
             draft=(--draft)
             state=needs-human
           fi
-          gh pr create --base main --head "$BRANCH" "${draft[@]}" \
+          pr_url=$(gh pr create --base main --head "$BRANCH" "${draft[@]}" \
             --title "$title (#$ISSUE)" \
             --body "Implementação do plano aprovado da issue #$ISSUE, gerada pela fábrica.
 
-          Closes #$ISSUE"
+          Closes #$ISSUE")
           bash .github/scripts/factory-state.sh "$ISSUE" "$state"
 
-          if [ "$gate_status" -ne 0 ]; then
-            { echo "<!-- factory:status -->"
-              echo "O quality gate continuou falhando depois das correções automáticas. PR aberto como rascunho para revisão humana."
+          { echo "<!-- factory:status -->"
+            if [ "$gate_status" -eq 0 ]; then
+              echo "A implementação está pronta para revisão: $pr_url"
+              echo
+              echo "Fazer merge do PR fecha esta issue."
+            else
+              echo "O quality gate continuou falhando depois das correções automáticas."
+              echo "PR aberto como rascunho para revisão humana: $pr_url"
               echo
               echo '```'
               tail -n 60 "$RUNNER_TEMP/gate.log"
-              echo '```'; } > "$RUNNER_TEMP/comment.md"
-            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
-          fi
+              echo '```'
+            fi; } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
 
   done:
     if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'factory/impl-')
