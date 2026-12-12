@@ -9,7 +9,7 @@ Monorepo do Fine: `api/` (FastAPI + uv) e `app/` (Expo). Leia antes de mudar có
 
 ## Fluxo com Spec Kit
 
-Toda mudança segue as skills do Spec Kit em `.claude/skills/`: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`. Os artefatos ficam em `specs/<número>-<feature>/` e são escritos em português. Não edite `.specify/scripts/` nem `.claude/skills/speckit-*`: são gerados pelo CLI `specify`.
+Toda mudança segue as skills do Spec Kit em `.claude/skills/`: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`. Os artefatos ficam em `specs/<número>-<feature>/` e são escritos em português. Na fábrica ([docs/fabrica.md](docs/fabrica.md)), o número é o da issue. Não edite `.specify/scripts/` nem `.claude/skills/speckit-*`: são gerados pelo CLI `specify`.
 
 ## Quality gate
 

@@ -9,7 +9,7 @@ api/       FastAPI + uv + Pydantic (casos de uso + MVC)
 app/       Expo (React Native): iOS, Android e Web
 scripts/   ferramentas do quality gate
 docs/      padrões e decisões
-.github/   CI (quality gate) e, na próxima etapa, a fábrica de software
+.github/   CI (quality gate) e a fábrica de software (ver docs/fabrica.md)
 ```
 
 ## Spec-driven development

@@ -21,3 +21,6 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Arquivos de trabalho da fábrica (perguntas e contexto da issue)
+.factory/

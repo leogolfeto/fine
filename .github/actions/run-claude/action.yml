@@ -1,0 +1,44 @@
+name: run-claude
+description: >-
+  Roda o Claude Code em modo headless com as permissões da fábrica: edita arquivos,
+  usa as skills do Spec Kit e roda o quality gate, mas não faz commit, push nem usa o gh.
+  Git, labels, comentários e PRs ficam com o workflow.
+
+inputs:
+  prompt:
+    description: Instruções para o agente
+    required: true
+  oauth-token:
+    description: Token da subscription do Claude (claude setup-token)
+    required: true
+  max-turns:
+    description: Limite de turnos do agente
+    default: "80"
+
+runs:
+  using: composite
+  steps:
+    - name: Executa o Claude Code (Sonnet)
+      shell: bash
+      env:
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.oauth-token }}
+        FACTORY_PROMPT: ${{ inputs.prompt }}
+        MAX_TURNS: ${{ inputs.max-turns }}
+      run: |
+        allowed_tools=(
+          Read Write Edit Glob Grep TodoWrite Skill
+          "Bash(.specify/scripts/bash/create-new-feature.sh:*)"
+          "Bash(.specify/scripts/bash/check-prerequisites.sh:*)"
+          "Bash(.specify/scripts/bash/setup-plan.sh:*)"
+          "Bash(.specify/scripts/bash/setup-tasks.sh:*)"
+          "Bash(.specify/scripts/bash/resolve-template.sh:*)"
+          "Bash(uv run:*)" "Bash(uv add:*)" "Bash(uv sync:*)"
+          "Bash(npm run:*)" "Bash(npm --prefix app run:*)" "Bash(npx expo install:*)"
+          "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)"
+          "Bash(ls:*)" "Bash(mkdir:*)"
+        )
+        claude -p "$FACTORY_PROMPT" \
+          --model sonnet \
+          --max-turns "$MAX_TURNS" \
+          --allowedTools "${allowed_tools[@]}" \
+          --disallowedTools "Bash(git push:*)" "Bash(git commit:*)" "Bash(gh:*)" WebFetch WebSearch

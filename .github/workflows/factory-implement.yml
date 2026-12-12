@@ -1,0 +1,103 @@
+# Fábrica, etapa 2: merge do PR de plano -> implement -> quality gate -> PR de código.
+# Também marca a issue como concluída quando o PR de código é mergeado.
+name: factory-implement
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  implement:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'factory/spec-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: factory-implement-${{ github.event.pull_request.head.ref }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ secrets.FACTORY_GH_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.FACTORY_GH_TOKEN || github.token }}
+
+      - name: Identifica a issue e prepara a branch
+        run: |
+          issue="${GITHUB_HEAD_REF_NAME#factory/spec-}"
+          echo "ISSUE=$issue" >> "$GITHUB_ENV"
+          echo "BRANCH=factory/impl-$issue" >> "$GITHUB_ENV"
+          git switch -c "factory/impl-$issue"
+          bash .github/scripts/factory-state.sh "$issue" implementing
+        env:
+          GITHUB_HEAD_REF_NAME: ${{ github.event.pull_request.head.ref }}
+
+      - uses: ./.github/actions/factory-setup
+
+      - uses: ./.github/actions/run-claude
+        with:
+          oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          max-turns: "200"
+          prompt: |
+            Você é a fábrica de software do Fine, na etapa de implementação da issue #${{ env.ISSUE }}.
+            Antes de tudo, leia CLAUDE.md, .specify/memory/constitution.md e docs/padroes-de-codigo.md.
+
+            O plano aprovado está na pasta de specs/ com o número da issue em 3 dígitos
+            (ex.: specs/007-nome/). Implemente todas as tarefas de tasks.md com a skill
+            speckit-implement, marcando cada tarefa concluída.
+
+            O Stop hook roda o quality gate quando você terminar; se ele apontar falhas, corrija
+            a causa, sem afrouxar regras nem usar noqa, type: ignore ou eslint-disable.
+            Não faça commit nem push e não use o gh: o workflow cuida disso.
+
+      - name: Confere o quality gate e abre o PR de código
+        run: |
+          rm -f .git/claude-stop-gate-blocks
+          gate_status=0
+          python scripts/claude_stop_gate.py 2> "$RUNNER_TEMP/gate.log" || gate_status=$?
+
+          git add -A
+          git diff --cached --quiet || git commit -m "feat: implementa a issue #$ISSUE"
+          git push -u origin "$BRANCH"
+
+          title=$(gh issue view "$ISSUE" --json title --jq .title)
+          draft=()
+          state=in-review
+          if [ "$gate_status" -ne 0 ]; then
+            draft=(--draft)
+            state=needs-human
+          fi
+          gh pr create --base main --head "$BRANCH" "${draft[@]}" \
+            --title "$title (#$ISSUE)" \
+            --body "Implementação do plano aprovado da issue #$ISSUE, gerada pela fábrica.
+
+          Closes #$ISSUE"
+          bash .github/scripts/factory-state.sh "$ISSUE" "$state"
+
+          if [ "$gate_status" -ne 0 ]; then
+            { echo "<!-- factory:status -->"
+              echo "O quality gate continuou falhando depois das correções automáticas. PR aberto como rascunho para revisão humana."
+              echo
+              echo '```'
+              tail -n 60 "$RUNNER_TEMP/gate.log"
+              echo '```'; } > "$RUNNER_TEMP/comment.md"
+            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/comment.md"
+          fi
+
+  done:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'factory/impl-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.FACTORY_GH_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Marca a issue como concluída
+        run: bash .github/scripts/factory-state.sh "${HEAD_REF#factory/impl-}" done
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
