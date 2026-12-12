@@ -21,7 +21,7 @@ Se o quality gate continuar falhando após as 3 correções do Stop hook, o PR �
 
 1. **Token do Claude:** rode `claude setup-token` localmente e salve o valor como secret `CLAUDE_CODE_OAUTH_TOKEN` em *Settings → Secrets and variables → Actions*. O uso consome o limite do seu plano.
 2. **Token do GitHub para a fábrica (recomendado):** crie um *fine-grained personal access token* só para este repositório, com permissão de escrita em *Contents*, *Issues* e *Pull requests*, e salve como secret `FACTORY_GH_TOKEN`. Sem ele, os workflows usam o `GITHUB_TOKEN`, que funciona, mas os PRs e pushes da fábrica **não disparam** o workflow `quality-gate` (limitação do GitHub).
-3. **Proteção da `main`:** em *Settings → Branches*, exija PR, aprovação e o check `quality-gate` para fazer merge. É isso que garante que só humanos aprovam plano e código.
+3. **Proteção da `main`:** em *Settings → Branches* (ou *Rules*), exija PR e o check `quality-gate` para fazer merge, com **0 aprovações obrigatórias**. Os PRs da fábrica são abertos com o `FACTORY_GH_TOKEN`, ou seja, em seu nome, e o GitHub não deixa o autor aprovar o próprio PR. Neste fluxo, **o merge é a aprovação**: só quem tem acesso de escrita faz merge, e o check do quality gate continua obrigatório.
 4. **Labels:** são criadas automaticamente na primeira execução.
 
 ## Segurança
