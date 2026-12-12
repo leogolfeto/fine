@@ -103,7 +103,7 @@ def test_client_disconnect_ends_the_stream_without_error() -> None:
     assert client.disconnected.is_set()
 
 
-def test_cors_allows_expo_web_origin_for_get_only() -> None:
+def test_cors_allows_expo_web_origin_for_get_and_post_only() -> None:
     client = TestClient(create_app())
 
     response = client.options(
@@ -112,7 +112,7 @@ def test_cors_allows_expo_web_origin_for_get_only() -> None:
     )
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:8081"
-    assert response.headers["access-control-allow-methods"] == "GET"
+    assert response.headers["access-control-allow-methods"] == "GET, POST"
 
 
 def test_cors_preflight_accepts_headers_sent_by_the_sse_client() -> None:
