@@ -117,13 +117,21 @@ jobs:
           fi
 
           title=$(gh issue view "$ISSUE" --json title --jq .title)
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
-            gh pr create --base main --head "$BRANCH" \
+          pr_url=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url')
+          if [ -z "$pr_url" ]; then
+            pr_url=$(gh pr create --base main --head "$BRANCH" \
               --title "Plano: $title (#$ISSUE)" \
               --body "Spec, plano e tarefas da issue #$ISSUE.
 
           **Aprovar e fazer merge deste PR aprova o plano** e dispara o implement.
 
-          Refs #$ISSUE"
+          Refs #$ISSUE")
+            message="O plano está pronto para revisão: $pr_url"
+          else
+            message="O plano foi atualizado com as respostas: $pr_url"
           fi
+          gh issue comment "$ISSUE" --body "<!-- factory:status -->
+          $message
+
+          Aprovar e fazer merge do PR aprova o plano e dispara a implementação."
           bash .github/scripts/factory-state.sh "$ISSUE" planned
