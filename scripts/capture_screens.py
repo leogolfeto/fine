@@ -4,7 +4,8 @@ Uso: python scripts/capture_screens.py <url-base> <pasta-de-saída>
 
 As telas ficam registradas em app/screens.json:
     [{"name": "Início", "path": "/", "wait_for": "texto que aparece com a tela pronta"}]
-`wait_for` é opcional. Cada tela gera um print mobile e um desktop.
+`wait_for` é opcional e compara o texto exato de um elemento.
+Cada tela gera um print mobile e um desktop.
 """
 
 import json
@@ -44,7 +45,7 @@ def slugify(name: str) -> str:
 def open_screen(page: Page, base_url: str, screen: Screen) -> None:
     page.goto(base_url.rstrip("/") + screen["path"], wait_until="load")
     if "wait_for" in screen:
-        page.get_by_text(screen["wait_for"]).first.wait_for(timeout=READY_TIMEOUT_MS)
+        page.get_by_text(screen["wait_for"], exact=True).first.wait_for(timeout=READY_TIMEOUT_MS)
     page.wait_for_timeout(SETTLE_DELAY_MS)
 
 

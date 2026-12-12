@@ -41,8 +41,8 @@ write_quality_gate() {
 }
 
 start_services() {
-  uv run --directory api fine-api > "$work/api.log" 2>&1 &
-  (cd app && npx expo export --platform web --output-dir dist) > "$work/export.log" 2>&1
+  FINE_CORS_ORIGINS=http://127.0.0.1:4173 uv run --directory api fine-api > "$work/api.log" 2>&1 &
+  (cd app && EXPO_PUBLIC_API_URL=http://127.0.0.1:8000 npx expo export --platform web --output-dir dist) > "$work/export.log" 2>&1
   npx --yes serve -s app/dist -l 4173 > "$work/serve.log" 2>&1 &
   for _ in $(seq 60); do
     curl -sf http://127.0.0.1:4173 >/dev/null && curl -sf http://127.0.0.1:8000/health >/dev/null && return 0
