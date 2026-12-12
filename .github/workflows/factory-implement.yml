@@ -52,19 +52,57 @@ jobs:
             (ex.: specs/007-nome/). Implemente todas as tarefas de tasks.md com a skill
             speckit-implement, marcando cada tarefa concluída.
 
+            Se criar ou mudar telas do app, registre cada tela em app/screens.json com nome,
+            caminho (path) e um texto que só aparece quando ela está pronta (wait_for). A fábrica
+            usa esse arquivo para tirar os prints que vão no PR.
+
             O Stop hook roda o quality gate quando você terminar; se ele apontar falhas, corrija
             a causa, sem afrouxar regras nem usar noqa, type: ignore ou eslint-disable.
+
+            Por último, escreva a descrição do PR em .factory/pr-body.md, em português, com:
+            - ## Resumo: o que muda para o usuário, em poucas linhas.
+            - ## O que entra: as mudanças agrupadas por história da spec, com os arquivos principais.
+            - ## Critérios de aceite: uma tabela com cada cenário de aceite da spec.md e o teste
+              (arquivo e nome) que o comprova; marque como "manual" o que não tiver teste automático.
+            - ## Como testar: passos para validar localmente (API e app).
+            - ## Riscos e pendências: o que ficou de fora, limitações e próximos passos.
+            Não invente resultados: as evidências (checks, testes e prints) são geradas pelo workflow.
+
             Não faça commit nem push e não use o gh: o workflow cuida disso.
 
-      - name: Confere o quality gate e abre o PR de código
+      - name: Confere o quality gate e publica a branch
+        id: gate
         run: |
           rm -f .git/claude-stop-gate-blocks
           gate_status=0
           python scripts/claude_stop_gate.py 2> "$RUNNER_TEMP/gate.log" || gate_status=$?
+          echo "status=$gate_status" >> "$GITHUB_OUTPUT"
 
           git add -A
           git diff --cached --quiet || git commit -m "feat: implementa a issue #$ISSUE"
           git push -u origin "$BRANCH"
+
+      - name: Gera as evidências (checks, testes e prints)
+        run: bash .github/scripts/factory-evidence.sh "$ISSUE" "$RUNNER_TEMP/evidence.md"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias
+          path: ${{ runner.temp }}/evidencias
+          if-no-files-found: ignore
+
+      - name: Abre o PR de código e avisa na issue
+        env:
+          GATE_STATUS: ${{ steps.gate.outputs.status }}
+        run: |
+          gate_status="$GATE_STATUS"
+          { if [ -s .factory/pr-body.md ]; then cat .factory/pr-body.md
+            else echo "Implementação do plano aprovado da issue #$ISSUE, gerada pela fábrica."; fi
+            echo
+            cat "$RUNNER_TEMP/evidence.md"
+            echo
+            echo "Closes #$ISSUE"; } > "$RUNNER_TEMP/pr-body.md"
 
           title=$(gh issue view "$ISSUE" --json title --jq .title)
           draft=()
@@ -74,10 +112,7 @@ jobs:
             state=needs-human
           fi
           pr_url=$(gh pr create --base main --head "$BRANCH" "${draft[@]}" \
-            --title "$title (#$ISSUE)" \
-            --body "Implementação do plano aprovado da issue #$ISSUE, gerada pela fábrica.
-
-          Closes #$ISSUE")
+            --title "$title (#$ISSUE)" --body-file "$RUNNER_TEMP/pr-body.md")
           bash .github/scripts/factory-state.sh "$ISSUE" "$state"
 
           { echo "<!-- factory:status -->"

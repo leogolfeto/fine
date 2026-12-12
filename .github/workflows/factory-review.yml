@@ -80,3 +80,17 @@ jobs:
               echo '```'
             fi; } > "$RUNNER_TEMP/comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
+
+      - name: Atualiza as evidências do PR
+        run: |
+          issue=$(gh pr view "$PR" --json body --jq '.body' | grep -oE 'Closes #[0-9]+' | head -n1 | tr -dc '0-9')
+          bash .github/scripts/factory-evidence.sh "${issue:-pr-$PR}" "$RUNNER_TEMP/evidence.md"
+          { echo "<!-- factory:status -->"; cat "$RUNNER_TEMP/evidence.md"; } > "$RUNNER_TEMP/evidence-comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/evidence-comment.md"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias
+          path: ${{ runner.temp }}/evidencias
+          if-no-files-found: ignore
