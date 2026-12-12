@@ -11,6 +11,10 @@ Monorepo do Fine: `api/` (FastAPI + uv) e `app/` (Expo). Leia antes de mudar có
 
 Toda mudança segue as skills do Spec Kit em `.claude/skills/`: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement`. Os artefatos ficam em `specs/<número>-<feature>/` e são escritos em português. Na fábrica ([docs/fabrica.md](docs/fabrica.md)), o número é o da issue. Não edite `.specify/scripts/` nem `.claude/skills/speckit-*`: são gerados pelo CLI `specify`.
 
+## Telas e evidências
+
+Toda tela nova ou alterada do app deve estar registrada em `app/screens.json` (nome, `path` e `wait_for`). A fábrica usa esse arquivo para tirar os prints mobile e desktop que vão no PR (ver [docs/fabrica.md](docs/fabrica.md)).
+
 ## Quality gate
 
 O Stop hook do Claude Code ([.claude/settings.json](.claude/settings.json)) roda [scripts/claude_stop_gate.py](scripts/claude_stop_gate.py) ao fim de cada turno, só nas partes que mudaram:

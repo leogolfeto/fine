@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Status da conexão",
+    "path": "/",
+    "wait_for": "conectado"
+  }
+]

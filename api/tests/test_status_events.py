@@ -113,3 +113,19 @@ def test_cors_allows_expo_web_origin_for_get_only() -> None:
 
     assert response.headers["access-control-allow-origin"] == "http://localhost:8081"
     assert response.headers["access-control-allow-methods"] == "GET"
+
+
+def test_cors_preflight_accepts_headers_sent_by_the_sse_client() -> None:
+    client = TestClient(create_app())
+
+    response = client.options(
+        "/events/status",
+        headers={
+            "Origin": "http://localhost:8081",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "cache-control,x-requested-with",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:8081"

@@ -19,6 +19,7 @@ runs:
         npm install -g @anthropic-ai/claude-code
         uv sync --locked --directory api
         npm ci --prefix app
+        uv run --directory api playwright install --with-deps chromium
     - name: Configura identidade git do bot
       shell: bash
       run: |
