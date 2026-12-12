@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node
+node_modules/
+
+# Segredos e ambiente local (credenciais da Pluggy etc. nunca entram no repo)
+.env
+.env.*
+!.env.example
+
+# Editores e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

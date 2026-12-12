@@ -1,0 +1,17 @@
+# Fine: regras para agentes
+
+Monorepo do Fine: `api/` (FastAPI + uv) e `app/` (Expo). Leia antes de mudar código:
+
+- **Padrões de código:** [docs/padroes-de-codigo.md](docs/padroes-de-codigo.md). Limites de linhas e complexidade, casos de uso + MVC, KISS e DRY, testes de comportamento.
+- **Design system do app:** [docs/design-system/circle.design.md](docs/design-system/circle.design.md). Toda tela e componente do `app/` usa os tokens desse arquivo (cores, tipografia, radius, spacing e componentes). Veja as regras de uso em [docs/padroes-de-codigo.md](docs/padroes-de-codigo.md#design-system-do-app).
+- **Produto:** somente leitura (nenhuma ação financeira) e sem recomendação de ativos.
+
+## Quality gate
+
+O Stop hook do Claude Code ([.claude/settings.json](.claude/settings.json)) roda [scripts/claude_stop_gate.py](scripts/claude_stop_gate.py) ao fim de cada turno, só nas partes que mudaram:
+
+- `api/` ou `scripts/`: ruff, ruff format, pyright strict e pytest (cobertura ≥ 85%).
+- `app/`: ESLint e `tsc`.
+- Qualquer mudança: limites de linhas.
+
+Se algo falhar, o turno não termina: corrija a causa, sem afrouxar regra, sem `# noqa`, `# type: ignore` ou `eslint-disable`. Depois de 3 bloqueios seguidos, o hook libera para revisão humana.

@@ -1,0 +1,41 @@
+# Quality gate local. Instale com: uv run --directory api pre-commit install
+# Os mesmos checks rodam na CI (.github/workflows/quality-gate.yml).
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check (api + scripts)
+        entry: uv run --directory api ruff check . ../scripts
+        language: system
+        pass_filenames: false
+        files: ^(api|scripts)/.*\.py$
+      - id: ruff-format
+        name: ruff format --check (api + scripts)
+        entry: uv run --directory api ruff format --check . ../scripts
+        language: system
+        pass_filenames: false
+        files: ^(api|scripts)/.*\.py$
+      - id: pyright
+        name: pyright strict
+        entry: uv run --directory api pyright
+        language: system
+        pass_filenames: false
+        files: ^(api|scripts)/.*\.py$
+      - id: pytest
+        name: pytest (cobertura >= 85%)
+        entry: uv run --directory api pytest -q
+        language: system
+        pass_filenames: false
+        files: ^api/
+      - id: app-check
+        name: eslint + tsc (app)
+        entry: npm --prefix app run check
+        language: system
+        pass_filenames: false
+        files: ^app/
+      - id: check-limits
+        name: limites de linhas (arquivos e funções)
+        entry: uv run --directory api python ../scripts/check_limits.py
+        language: system
+        pass_filenames: false
+        always_run: true
