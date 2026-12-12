@@ -12,11 +12,18 @@ docs/      padrões e decisões
 .github/   CI (quality gate) e, na próxima etapa, a fábrica de software
 ```
 
+## Spec-driven development
+
+O projeto usa o [Spec Kit](https://github.com/github/spec-kit). As regras do projeto estão na [constitution](.specify/memory/constitution.md); cada feature passa por `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` e `/speckit-implement` no Claude Code, com os artefatos em `specs/`.
+
+Para atualizar o Spec Kit: `uv tool upgrade specify-cli` e `specify init --here --force --integration claude --script sh`; revise o diff antes de commitar, para garantir que a constitution foi preservada.
+
 ## Pré-requisitos
 
 - [uv](https://docs.astral.sh/uv/)
 - Node.js LTS
-- Git
+- Git (no Windows, com Git Bash: os scripts do Spec Kit são em bash)
+- Spec Kit CLI: `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git`
 
 ## Rodando o quality gate
 

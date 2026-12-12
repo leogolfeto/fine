@@ -17,6 +17,8 @@ FILE_WARN_LINES = 300
 FILE_MAX_LINES = 350
 FUNCTION_MAX_LINES = 30
 CHECKED_SUFFIXES = {".py", ".ts", ".tsx", ".js", ".jsx"}
+# Código de terceiros gerado pelo Spec Kit: atualizado pelo CLI, não editado por nós.
+VENDORED_PREFIXES = (".specify/", ".claude/skills/")
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
 
@@ -28,7 +30,8 @@ def run_git(args: list[str], cwd: Path) -> str:
 
 def list_checked_files(root: Path) -> list[Path]:
     listing = run_git(["ls-files", "--cached", "--others", "--exclude-standard"], root)
-    paths = [root / line for line in listing.splitlines()]
+    own_files = [line for line in listing.splitlines() if not line.startswith(VENDORED_PREFIXES)]
+    paths = [root / line for line in own_files]
     return [path for path in paths if path.suffix in CHECKED_SUFFIXES and path.is_file()]
 
 

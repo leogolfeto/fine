@@ -1,6 +1,6 @@
 # Padrões de código do Fine
 
-Regras que valem para todo o monorepo (Python e TypeScript). O quality gate aplica as que dá para medir; as demais são checadas na revisão do PR.
+Detalha como aplicar a [constitution](../.specify/memory/constitution.md), que é a fonte das regras. Valem para todo o monorepo (Python e TypeScript). O quality gate aplica as que dá para medir; as demais são checadas na revisão do PR.
 
 | Regra | Limite | Como é aplicada |
 |---|---|---|
